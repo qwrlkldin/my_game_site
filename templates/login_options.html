@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="{{ current_language }}">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ t('login_options') }}</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f0f2f5;
+            position: relative;
+            background-image: url("/static/backround.jpg");
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Тілдер тізімі - index.html сияқты */
+        .language-selector {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .language-btn {
+            background: white;
+            border: 2px solid #007bff;
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            color: #007bff;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .language-btn:hover {
+            background: #007bff;
+            color: white;
+        }
+
+        .language-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .language-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            min-width: 150px;
+            margin-top: 5px;
+            display: none;
+            z-index: 1001;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .language-dropdown.show {
+            display: block;
+        }
+
+        .language-option {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .language-option:hover {
+            background-color: #f8f9fa;
+        }
+
+        .language-option:last-child {
+            border-bottom: none;
+        }
+
+        .language-option.active {
+            background-color: #007bff;
+            color: white;
+        }
+
+        /* Flash хабарламалары - index.html сияқты */
+        .flash-messages {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1002;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .flash {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            text-align: center;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .flash.success {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            color: #155724;
+            border: 1px solid #b1dfbb;
+        }
+
+        .flash.danger {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            color: #721c24;
+            border: 1px solid #f1b0b7;
+        }
+
+        /* Бастапқы стильдер */
+        .options-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            width: 450px;
+            backdrop-filter: blur(10px);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+            font-size: 28px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option-btn {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .option-btn.google {
+            background: linear-gradient(135deg, #4285f4, #34a853, #fbbc05, #ea4335);
+            color: white;
+        }
+
+        .option-btn.apple {
+            background: linear-gradient(135deg, #000000, #333333);
+            color: white;
+        }
+
+        .option-btn.phone {
+            background: linear-gradient(135deg, #25d366, #128c7e);
+            color: white;
+        }
+
+        .option-btn.email {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+        }
+
+        .option-btn i {
+            font-size: 20px;
+            width: 30px;
+        }
+
+        .separator {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+            color: #666;
+        }
+
+        .separator::before,
+        .separator::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background-color: #ddd;
+        }
+
+        .separator span {
+            padding: 0 15px;
+            font-size: 14px;
+        }
+
+        .traditional-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .traditional-btn:hover {
+            background: linear-gradient(135deg, #5a6268, #495057);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .back-link a {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+
+        .demo-note {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 14px;
+            color: #856404;
+            border: 2px dashed #ffc107;
+        }
+
+        .demo-note i {
+            margin-right: 8px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Тілдер тізімі - index.html сияқты -->
+    <div class="language-selector">
+        <div class="language-btn" id="languageBtn">
+            <div class="language-icon">🌐</div>
+            {{ languages[current_language]['name'] }}
+        </div>
+        <div class="language-dropdown" id="languageDropdown">
+            {% for lang_code, lang_data in languages.items() %}
+                <div class="language-option {% if current_language == lang_code %}active{% endif %}"
+                     data-lang="{{ lang_code }}">
+                    {{ lang_data.name }}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Flash хабарламалары - index.html сияқты -->
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="options-container">
+        <h2>{{ t('login_options') }}</h2>
+
+        <div class="demo-note">
+            <i class="fas fa-flask"></i> <strong>Тест режимі:</strong> Демо аккаунттармен тексеріңіз
+        </div>
+
+        <div class="options-grid">
+            <!-- ӨЗГЕРТІЛГЕН: Тікелей беттерге бағыттау -->
+            <button class="option-btn google" onclick="window.location.href='{{ url_for('demo_google_form') }}'">
+                <i class="fab fa-google"></i>
+                <div>
+                    <strong>{{ t('demo_google') }}</strong>
+                    <div style="font-size: 12px; opacity: 0.9;">Google email енгізіңіз</div>
+                </div>
+            </button>
+
+            <button class="option-btn apple" onclick="window.location.href='{{ url_for('demo_apple_form') }}'">
+                <i class="fab fa-apple"></i>
+                <div>
+                    <strong>{{ t('demo_apple') }}</strong>
+                    <div style="font-size: 12px; opacity: 0.9;">Apple ID енгізіңіз</div>
+                </div>
+            </button>
+
+            <button class="option-btn phone" onclick="window.location.href='{{ url_for('demo_phone_form') }}'">
+                <i class="fas fa-phone-alt"></i>
+                <div>
+                    <strong>{{ t('demo_phone') }}</strong>
+                    <div style="font-size: 12px; opacity: 0.9;">Телефон нөміріңізді енгізіңіз</div>
+                </div>
+            </button>
+
+            <button class="option-btn email" onclick="window.location.href='{{ url_for('demo_email_form') }}'">
+                <i class="fas fa-envelope"></i>
+                <div>
+                    <strong>{{ t('demo_email') }}</strong>
+                    <div style="font-size: 12px; opacity: 0.9;">Email және пароль енгізіңіз</div>
+                </div>
+            </button>
+        </div>
+
+        <div class="separator">
+            <span>{{ t('or') }}</span>
+        </div>
+
+        <button class="traditional-btn" onclick="window.location.href='{{ url_for('traditional_login') }}'">
+            <i class="fas fa-user"></i> {{ t('traditional_login') }}
+        </button>
+
+        <div class="back-link">
+            <a href="{{ url_for('index') }}">
+                <i class="fas fa-home"></i> {{ t('home') }} бетіне оралу
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Тілдер тізімін басқару - index.html сияқты
+        const languageBtn = document.getElementById('languageBtn');
+        const languageDropdown = document.getElementById('languageDropdown');
+        const languageOptions = document.querySelectorAll('.language-option');
+
+        languageBtn.addEventListener('click', function(event) {
+            event.stopPropagation();
+            languageDropdown.classList.toggle('show');
+        });
+
+        languageOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                const lang = this.getAttribute('data-lang');
+                window.location.href = "/change_language/" + lang;
+            });
+        });
+
+        document.addEventListener('click', function(event) {
+            if (!languageBtn.contains(event.target) && !languageDropdown.contains(event.target)) {
+                languageDropdown.classList.remove('show');
+            }
+        });
+
+        languageDropdown.addEventListener('click', function(event) {
+            event.stopPropagation();
+        });
+
+        // Flash хабарламаларын автоматты жабу - index.html сияқты
+        setTimeout(() => {
+            const flashMessages = document.querySelectorAll('.flash');
+            flashMessages.forEach(flash => {
+                flash.style.display = 'none';
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

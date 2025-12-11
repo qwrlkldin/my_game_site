@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="{{ current_language }}">
+<head>
+    <meta charset="UTF-8">
+    <title>Телефон Demo пішіні</title>
+    <!-- CSS стильдері -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            background: #6c63ff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 36px;
+            color: white;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .phone-input-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .country-code {
+            flex: 0 0 140px;
+            position: relative;
+        }
+
+        .country-selector {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .country-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-top: 5px;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .country-dropdown.show {
+            display: block;
+        }
+
+        .country-option {
+            padding: 12px 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s;
+        }
+
+        .country-option:hover {
+            background: #f8f9fa;
+        }
+
+        .country-option:last-child {
+            border-bottom: none;
+        }
+
+        .country-flag {
+            width: 24px;
+            height: 24px;
+            border-radius: 3px;
+            object-fit: cover;
+        }
+
+        .country-info {
+            flex: 1;
+        }
+
+        .country-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .country-code-text {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .phone-number {
+            flex: 1;
+        }
+
+        .phone-number input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #6c63ff;
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: #6c63ff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #5753d4;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(108, 99, 255, 0.3);
+        }
+
+        .btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .demo-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #6c63ff;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .back-link a {
+            color: #6c63ff;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .phone-format {
+            font-size: 12px;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .full-phone-display {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            font-size: 14px;
+            text-align: center;
+            display: none;
+        }
+
+        .full-phone-display.show {
+            display: block;
+        }
+
+        .full-phone {
+            font-weight: bold;
+            color: #6c63ff;
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #6c63ff;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .form-instructions {
+            margin-top: 30px;
+            padding: 15px;
+            background: #f0f4ff;
+            border-radius: 8px;
+            border-left: 4px solid #4a90e2;
+        }
+
+        .form-instructions h4 {
+            color: #4a90e2;
+            margin-bottom: 10px;
+        }
+
+        .form-instructions ul {
+            padding-left: 20px;
+        }
+
+        .form-instructions li {
+            margin-bottom: 5px;
+            color: #555;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-phone-alt"></i>
+            </div>
+            <h2>Телефон Demo пішіні</h2>
+            <p class="subtitle">Demo телефон нөмірін енгізіңіз</p>
+        </div>
+
+        <!-- Flash хабарламалары -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="demo-info">
+            <p><strong>⚠️ Demo режим:</strong> Бұл демонстрациялық пішін. Нақты SMS жіберілмейді.</p>
+        </div>
+
+        <!-- demo_phone_form функциясына сәйкес форма -->
+        <form method="POST" action="{{ url_for('demo_phone_form') }}" id="phoneForm">
+            <div class="form-group">
+                <label for="phone_number"><i class="fas fa-mobile-alt"></i> Телефон нөмірі</label>
+
+                <div class="phone-input-container">
+                    <!-- Ел коды -->
+                    <div class="country-code">
+                        <div class="country-selector" id="countrySelector">
+                            <span id="selectedCountry">
+                                <img src="https://flagcdn.com/w20/kz.png" class="country-flag" alt="KZ">
+                                <span>+7</span>
+                            </span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+
+                        <div class="country-dropdown" id="countryDropdown">
+                            <!-- Елдер тізімі JavaScript арқылы толтырылады -->
+                        </div>
+
+                        <input type="hidden" id="countryCode" name="country_code" value="7">
+                    </div>
+
+                    <!-- Телефон нөмірі -->
+                    <div class="phone-number">
+                        <input type="tel"
+                               id="phone_number"
+                               name="phone_number"
+                               placeholder="700 123 4567"
+                               required
+                               maxlength="20"
+                               autocomplete="off"
+                               autofocus>
+                    </div>
+                </div>
+
+                <div class="phone-format" id="phoneFormat">Қазақстан форматы: 700 123 4567</div>
+
+                <!-- Толық телефон нөмірінің көрінісі -->
+                <div class="full-phone-display" id="fullPhoneDisplay">
+                    Толық телефон нөмірі: <span class="full-phone" id="fullPhoneText"></span>
+                </div>
+            </div>
+
+            <!-- Қосымша параметрлер -->
+            <input type="hidden" name="demo_mode" value="true">
+            <input type="hidden" name="form_type" value="demo_phone">
+
+            <div class="form-instructions">
+                <h4><i class="fas fa-info-circle"></i> Demo нөмірлері мысалдары:</h4>
+                <ul>
+                    <li>700 000 0001</li>
+                    <li>701 234 5678</li>
+                    <li>777 123 4567</li>
+                    <li>Кез-келген 10 цифрды енгізуге болады</li>
+                </ul>
+            </div>
+
+            <div class="loading-spinner" id="loadingSpinner">
+                <div class="spinner"></div>
+                <p>Өңделуде...</p>
+            </div>
+
+            <button type="submit" class="btn" id="submitBtn" disabled>
+                <i class="fas fa-paper-plane"></i> Demo жіберу
+            </button>
+        </form>
+
+        <div class="back-link">
+            <a href="{{ url_for('index') }}">
+                <i class="fas fa-arrow-left"></i> Басты бетке оралу
+            </a>
+
+            <a href="{{ url_for('login') }}" style="color: #007bff;">
+                <i class="fas fa-sign-in-alt"></i> Кіру беті
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Елдер деректері
+        const countries = [
+            { code: 'KZ', name: 'Қазақстан', dialCode: '7', flag: 'https://flagcdn.com/w20/kz.png', digits: 10, example: '700 123 4567' },
+            { code: 'RU', name: 'Ресей', dialCode: '7', flag: 'https://flagcdn.com/w20/ru.png', digits: 10, example: '912 345 6789' },
+            { code: 'US', name: 'АҚШ', dialCode: '1', flag: 'https://flagcdn.com/w20/us.png', digits: 10, example: '555 123 4567' },
+            { code: 'GB', name: 'Ұлыбритания', dialCode: '44', flag: 'https://flagcdn.com/w20/gb.png', digits: 10, example: '7911 123456' }
+        ];
+
+        let currentCountry = countries[0];
+
+        // Елдер тізімін толтыру
+        function populateCountries() {
+            const dropdown = document.getElementById('countryDropdown');
+            dropdown.innerHTML = '';
+
+            countries.forEach(country => {
+                const option = document.createElement('div');
+                option.className = 'country-option';
+                option.dataset.code = country.code;
+
+                option.innerHTML = `
+                    <img src="${country.flag}" class="country-flag" alt="${country.code}">
+                    <div class="country-info">
+                        <div class="country-name">${country.name}</div>
+                        <div class="country-code-text">+${country.dialCode}</div>
+                    </div>
+                `;
+
+                option.addEventListener('click', () => {
+                    selectCountry(country);
+                });
+
+                dropdown.appendChild(option);
+            });
+        }
+
+        // Елді таңдау
+        function selectCountry(country) {
+            currentCountry = country;
+
+            const selector = document.getElementById('selectedCountry');
+            selector.innerHTML = `
+                <img src="${country.flag}" class="country-flag" alt="${country.code}">
+                <span>+${country.dialCode}</span>
+            `;
+
+            document.getElementById('countryCode').value = country.dialCode;
+            document.getElementById('countryDropdown').classList.remove('show');
+
+            const phoneInput = document.getElementById('phone_number');
+            phoneInput.placeholder = country.example;
+
+            document.getElementById('phoneFormat').textContent =
+                `${country.name} форматы: ${country.example}`;
+
+            validatePhoneNumber();
+        }
+
+        // Ел тізімін көрсету/жасыру
+        document.getElementById('countrySelector').addEventListener('click', function(e) {
+            e.stopPropagation();
+            const dropdown = document.getElementById('countryDropdown');
+            dropdown.classList.toggle('show');
+        });
+
+        // Ел тізімін жабу
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.country-code')) {
+                document.getElementById('countryDropdown').classList.remove('show');
+            }
+        });
+
+        // Телефон нөмірін тексеру
+        function validatePhoneNumber() {
+            const phoneInput = document.getElementById('phone_number');
+            const submitBtn = document.getElementById('submitBtn');
+            const fullPhoneDisplay = document.getElementById('fullPhoneDisplay');
+            const fullPhoneText = document.getElementById('fullPhoneText');
+
+            let phoneNumber = phoneInput.value.replace(/\D/g, '');
+
+            if (phoneNumber.length >= 3) {
+                const fullPhone = `+${currentCountry.dialCode}${phoneNumber}`;
+                fullPhoneText.textContent = fullPhone;
+                fullPhoneDisplay.classList.add('show');
+
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Demo жіберу';
+            } else {
+                fullPhoneDisplay.classList.remove('show');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-times"></i> Нөмірді енгізіңіз';
+            }
+
+            return phoneNumber;
+        }
+
+        // Телефон нөмірін форматтау
+        document.getElementById('phone_number').addEventListener('input', function(e) {
+            let value = this.value.replace(/\D/g, '');
+            let formatted = '';
+
+            for (let i = 0; i < value.length; i++) {
+                if (i === 3 || i === 6) {
+                    formatted += ' ';
+                }
+                if (i < 10) {
+                    formatted += value[i];
+                }
+            }
+
+            this.value = formatted;
+            validatePhoneNumber();
+        });
+
+        // Форманы жіберу
+        document.getElementById('phoneForm').addEventListener('submit', function(e) {
+            const phoneInput = document.getElementById('phone_number');
+            const countryCode = document.getElementById('countryCode').value;
+            const submitBtn = document.getElementById('submitBtn');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+
+            let phoneNumber = phoneInput.value.replace(/\D/g, '');
+
+            if (!phoneNumber || phoneNumber.length < 3) {
+                e.preventDefault();
+                alert('Телефон нөмірін енгізіңіз (кемінде 3 цифр)');
+                return false;
+            }
+
+            // Demo режимде SMS жіберілмейді
+            const fullPhoneNumber = `+${countryCode}${phoneNumber}`;
+
+            console.log('Demo телефон пішіні жіберілді:', {
+                phone: fullPhoneNumber,
+                countryCode: countryCode,
+                demo_mode: true
+            });
+
+            // Жүктелу индикаторын көрсету
+            submitBtn.style.display = 'none';
+            loadingSpinner.style.display = 'block';
+
+            // Қосымша ақпаратты қосу
+            const demoData = document.createElement('input');
+            demoData.type = 'hidden';
+            demoData.name = 'demo_data';
+            demoData. value = JSON.stringify({
+                timestamp: new Date().toISOString(),
+                user_agent: navigator.userAgent
+            });
+            this.appendChild(demoData);
+
+            return true;
+        });
+
+        // Enter басу кезінде форманы жіберу
+        document.getElementById('phone_number').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const submitBtn = document.getElementById('submitBtn');
+                if (!submitBtn.disabled) {
+                    document.getElementById('phoneForm').dispatchEvent(new Event('submit'));
+                }
+            }
+        });
+
+        // Бастапқы мәндерді орнату
+        document.addEventListener('DOMContentLoaded', function() {
+            populateCountries();
+            selectCountry(currentCountry);
+            document.getElementById('phone_number').focus();
+
+            // Demo үшін мысал нөмірді орнату
+            setTimeout(() => {
+                document.getElementById('phone_number').value = '700 123 4567';
+                validatePhoneNumber();
+            }, 100);
+        });
+    </script>
+</body>
+</html>

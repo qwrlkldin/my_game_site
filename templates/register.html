@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="{{ current_language }}">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ t('register') }}</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f0f2f5;
+            position: relative;
+            background-image: url("/static/backround.jpg");
+            background-size: cover;
+            background-position: center;
+        }
+
+        .language-selector {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .language-btn {
+            background: white;
+            border: 2px solid #007bff;
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            color: #007bff;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .language-btn:hover {
+            background: #007bff;
+            color: white;
+        }
+
+        .language-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .language-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            min-width: 150px;
+            margin-top: 5px;
+            display: none;
+            z-index: 1001;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .language-dropdown.show {
+            display: block;
+        }
+
+        .language-option {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .language-option:hover {
+            background-color: #f8f9fa;
+        }
+
+        .language-option:last-child {
+            border-bottom: none;
+        }
+
+        .language-option.active {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .form-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            width: 450px;
+            margin-top: 40px;
+            backdrop-filter: blur(10px);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .password-requirements {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 4px solid #007bff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .password-requirements h4 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .password-requirements ul {
+            margin: 0;
+            padding-left: 20px;
+            color: #666;
+        }
+
+        .password-requirements li {
+            margin-bottom: 8px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .password-requirements li.valid {
+            color: #28a745;
+        }
+
+        .password-requirements li.valid::before {
+            content: "✓ ";
+            font-weight: bold;
+        }
+
+        .password-requirements li.invalid {
+            color: #dc3545;
+        }
+
+        .password-requirements li.invalid::before {
+            content: "✗ ";
+            font-weight: bold;
+        }
+
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: all 0.3s;
+            background-color: #f8f9fa;
+        }
+
+        input[type="email"]:focus,
+        input[type="password"]:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+            background-color: white;
+        }
+
+        input.valid {
+            border-color: #28a745 !important;
+        }
+
+        input.invalid {
+            border-color: #dc3545 !important;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+        }
+
+        button:disabled {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .login-link a {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .login-link a:hover {
+            color: #0056b3;
+            text-decoration: underline;
+        }
+
+        .login-link p {
+            margin: 0;
+            color: #6c757d;
+        }
+
+        .flash-messages {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1002;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .flash {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            text-align: center;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .flash.success {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            color: #155724;
+            border: 1px solid #b1dfbb;
+        }
+
+        .flash.danger {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            color: #721c24;
+            border: 1px solid #f1b0b7;
+        }
+
+        ul {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        #password-strength {
+            margin-bottom: 15px;
+            font-size: 14px;
+            min-height: 20px;
+            padding: 10px;
+            border-radius: 6px;
+            background-color: #f8f9fa;
+            transition: all 0.3s;
+        }
+
+        .strength-weak { background: linear-gradient(135deg, #f8d7da, #f5c6cb) !important; color: #721c24; }
+        .strength-medium { background: linear-gradient(135deg, #fff3cd, #ffeaa7) !important; color: #856404; }
+        .strength-strong { background: linear-gradient(135deg, #d1ecf1, #bee5eb) !important; color: #0c5460; }
+        .strength-very-strong { background: linear-gradient(135deg, #d4edda, #c3e6cb) !important; color: #155724; }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .password-strength-bar {
+            height: 6px;
+            background-color: #e9ecef;
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .password-strength-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .requirements-list {
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        .requirement-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+            padding: 5px;
+            border-radius: 4px;
+        }
+
+        .requirement-item.valid {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: #155724;
+        }
+
+        .requirement-item.invalid {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: #721c24;
+        }
+
+        .requirement-icon {
+            margin-right: 8px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 480px) {
+            .form-container {
+                width: 90%;
+                padding: 30px 20px;
+                margin: 20px;
+            }
+
+            .language-selector {
+                top: 10px;
+                right: 10px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Тілдер тізімі -->
+    <div class="language-selector">
+        <div class="language-btn" id="languageBtn">
+            <div class="language-icon">🌐</div>
+            {{ languages[current_language]['name'] }}
+        </div>
+        <div class="language-dropdown" id="languageDropdown">
+            {% for lang_code, lang_data in languages.items() %}
+                <div class="language-option {% if current_language == lang_code %}active{% endif %}"
+                     data-lang="{{ lang_code }}">
+                    {{ lang_data.name }}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Flash хабарламалары -->
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul>
+                    {% for category, message in messages %}
+                        <li class="flash {{ category }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="form-container">
+        <h2>{{ t('register') }}</h2>
+
+        <div class="password-requirements">
+            <h4>{{ t('password_requirements') }}</h4>
+            <ul id="requirementsList">
+                <li id="req-length" class="invalid">{{ t('min_8_chars') }}</li>
+                <li id="req-uppercase" class="invalid">{{ t('one_uppercase') }}</li>
+                <li id="req-lowercase" class="invalid">{{ t('one_lowercase') }}</li>
+                <li id="req-number" class="invalid">{{ t('one_number') }}</li>
+                <li id="req-special" class="invalid">{{ t('one_special_char') }}</li>
+            </ul>
+        </div>
+
+        <form method="POST" id="registerForm">
+            <div class="form-group">
+                <input type="email" name="email" id="email" placeholder="{{ t('email') }}" required>
+            </div>
+
+            <div class="form-group">
+                <input type="password" name="password" id="password" placeholder="{{ t('password') }}" required
+                       oninput="validatePassword()">
+                <div id="password-strength">
+                    <div id="strength-text">{{ t('password_strength') }}: -</div>
+                </div>
+                <div class="password-strength-bar">
+                    <div class="password-strength-fill" id="password-strength-bar"></div>
+                </div>
+
+                <!-- Қосымша тексерулер -->
+                <div class="requirements-list" id="additionalChecks"></div>
+            </div>
+
+            <button type="submit" id="submitBtn" disabled>{{ t('register') }}</button>
+        </form>
+
+        <div class="login-link">
+            <p>{{ t('have_account') }} <a href="{{ url_for('login_options') }}">{{ t('login') }}</a></p>
+        </div>
+    </div>
+
+    <script>
+        // Тілдер тізімін басқару
+        const languageBtn = document.getElementById('languageBtn');
+        const languageDropdown = document.getElementById('languageDropdown');
+        const languageOptions = document.querySelectorAll('.language-option');
+
+        languageBtn.addEventListener('click', function(event) {
+            event.stopPropagation();
+            languageDropdown.classList.toggle('show');
+        });
+
+        languageOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                const lang = this.getAttribute('data-lang');
+                window.location.href = "/change_language/" + lang;
+            });
+        });
+
+        document.addEventListener('click', function(event) {
+            if (!languageBtn.contains(event.target) && !languageDropdown.contains(event.target)) {
+                languageDropdown.classList.remove('show');
+            }
+        });
+
+        languageDropdown.addEventListener('click', function(event) {
+            event.stopPropagation();
+        });
+
+        // Flash хабарламаларын автоматты жабу
+        setTimeout(() => {
+            const flashMessages = document.querySelectorAll('.flash');
+            flashMessages.forEach(flash => {
+                flash.style.display = 'none';
+            });
+        }, 5000);
+
+        // Тізімделген парольдер (қауіпті парольдер)
+        const commonPasswords = [
+            '123456', '12345678', '123456789', 'password', 'qwerty', 'abc123',
+            'password1', '12345', '1234', '111111', '123123', 'admin',
+            'letmein', 'welcome', 'monkey', 'sunshine', '123qwe', 'dragon',
+            '654321', 'superman', '1qaz2wsx', 'qazwsx', 'qwertyuiop',
+            'asdfghjkl', 'zxcvbnm', 'asdf', '123', '000000', '123321',
+            'qwerty123', '1q2w3e4r', 'iloveyou', '666666', '987654321',
+            'qwer1234', 'mypass', 'mypassword', 'mypass123'
+        ];
+
+        // Парольді тексеру функциясы
+        function validatePassword() {
+            const password = document.getElementById('password').value;
+            const email = document.getElementById('email').value;
+            const passwordField = document.getElementById('password');
+            const submitBtn = document.getElementById('submitBtn');
+
+            // Талдау
+            const hasMinLength = password.length >= 8;
+            const hasUppercase = /[A-Z]/.test(password);
+            const hasLowercase = /[a-z]/.test(password);
+            const hasNumber = /\d/.test(password);
+            const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+
+            // Жиі қолданылатын парольдерді тексеру
+            const isCommonPassword = commonPasswords.includes(password.toLowerCase());
+
+            // Тізбектелген символдарды тексеру (мысалы: 123456, abcdef)
+            const hasSequential = /(012|123|234|345|456|567|678|789|890|abc|bcd|cde|def|efg|fgh|ghi|hij|ijk|jkl|klm|lmn|mno|nop|opq|pqr|qrs|rst|stu|tuv|uvw|vwx|wxy|xyz)/i.test(password);
+
+            // Бір символды қайталауды тексеру (мысалы: aaaaaa, 111111)
+            const hasRepeated = /(.)\1{3,}/.test(password);
+
+            // Email немесе аты бар ма тексеру
+            const containsEmail = email && password.toLowerCase().includes(email.split('@')[0].toLowerCase());
+            const containsUsername = password.toLowerCase().includes('user') || password.toLowerCase().includes('admin');
+
+            // Талаптарды жаңарту
+            updateRequirement('req-length', hasMinLength);
+            updateRequirement('req-uppercase', hasUppercase);
+            updateRequirement('req-lowercase', hasLowercase);
+            updateRequirement('req-number', hasNumber);
+            updateRequirement('req-special', hasSpecial);
+
+            // Пароль күшін есептеу
+            let strength = 0;
+            let strengthText = '';
+            let strengthClass = '';
+            let barColor = '#e9ecef';
+
+            if (hasMinLength) strength += 20;
+            if (hasUppercase) strength += 20;
+            if (hasLowercase) strength += 20;
+            if (hasNumber) strength += 20;
+            if (hasSpecial) strength += 20;
+
+            // Қосымша тексерулер үшін бонус/пенальти
+            if (isCommonPassword) strength = Math.max(0, strength - 30);
+            if (hasSequential) strength = Math.max(0, strength - 20);
+            if (hasRepeated) strength = Math.max(0, strength - 20);
+            if (containsEmail || containsUsername) strength = Math.max(0, strength - 20);
+
+            // Пароль ұзындығына қарай қосымша ұпай
+            if (password.length >= 12) strength += 10;
+            if (password.length >= 16) strength += 10;
+
+            // Күшті бағалау
+            if (strength >= 90) {
+                strengthText = '{{ t("very_strong_password") }}';
+                strengthClass = 'strength-very-strong';
+                barColor = '#28a745';
+                passwordField.classList.remove('invalid');
+                passwordField.classList.add('valid');
+            } else if (strength >= 70) {
+                strengthText = '{{ t("strong_password") }}';
+                strengthClass = 'strength-strong';
+                barColor = '#17a2b8';
+                passwordField.classList.remove('invalid');
+                passwordField.classList.add('valid');
+            } else if (strength >= 50) {
+                strengthText = '{{ t("medium_password") }}';
+                strengthClass = 'strength-medium';
+                barColor = '#ffc107';
+                passwordField.classList.remove('valid', 'invalid');
+            } else if (strength > 0) {
+                strengthText = '{{ t("weak_password") }}';
+                strengthClass = 'strength-weak';
+                barColor = '#dc3545';
+                passwordField.classList.remove('valid');
+                passwordField.classList.add('invalid');
+            } else {
+                strengthText = '{{ t("weak_password") }}';
+                strengthClass = '';
+                barColor = '#dc3545';
+                passwordField.classList.remove('valid');
+                passwordField.classList.add('invalid');
+            }
+
+            // Көрсету
+            const strengthBar = document.getElementById('password-strength-bar');
+            const strengthTextDiv = document.getElementById('strength-text');
+
+            strengthBar.style.width = Math.min(strength, 100) + '%';
+            strengthBar.style.backgroundColor = barColor;
+
+            strengthTextDiv.innerHTML = `<strong>{{ t('password_strength') }}:</strong> ${strengthText}`;
+
+            const strengthContainer = document.getElementById('password-strength');
+            strengthContainer.className = strengthClass;
+
+            // Қосымша тексерулерді көрсету
+            const additionalChecks = document.getElementById('additionalChecks');
+            additionalChecks.innerHTML = '';
+
+            if (password.length > 0) {
+                if (isCommonPassword) {
+                    addCheckMessage('{{ t("common_password_warning") }}', 'danger');
+                }
+                if (hasSequential) {
+                    addCheckMessage('{{ t("sequential_chars") }}', 'warning');
+                }
+                if (hasRepeated) {
+                    addCheckMessage('{{ t("repeated_chars") }}', 'warning');
+                }
+                if (containsEmail || containsUsername) {
+                    addCheckMessage('{{ t("contains_username") }}', 'warning');
+                }
+            }
+
+            // Түймені белсендіру/өшіру
+            const allRequirementsMet = hasMinLength && hasUppercase && hasLowercase && hasNumber && hasSpecial;
+            const hasCriticalIssues = isCommonPassword || strength < 50;
+
+            if (allRequirementsMet && !hasCriticalIssues) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '{{ t("register") }}';
+            } else {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '{{ t("register") }} ({{ t("password_too_weak") }})';
+            }
+
+            return {
+                isValid: allRequirementsMet && !hasCriticalIssues,
+                hasMinLength, hasUppercase, hasLowercase, hasNumber, hasSpecial,
+                isCommonPassword, hasSequential, hasRepeated, containsEmail, containsUsername,
+                strength
+            };
+        }
+
+        // Талаптарды жаңарту функциясы
+        function updateRequirement(elementId, isValid) {
+            const element = document.getElementById(elementId);
+            if (isValid) {
+                element.classList.remove('invalid');
+                element.classList.add('valid');
+            } else {
+                element.classList.remove('valid');
+                element.classList.add('invalid');
+            }
+        }
+
+        // Қосымша хабарлама қосу функциясы
+        function addCheckMessage(message, type) {
+            const additionalChecks = document.getElementById('additionalChecks');
+            const div = document.createElement('div');
+            div.className = `requirement-item ${type === 'danger' ? 'invalid' : 'warning'}`;
+
+            const icon = document.createElement('span');
+            icon.className = 'requirement-icon';
+            icon.innerHTML = type === 'danger' ? '⚠️' : '⚠️';
+
+            const text = document.createElement('span');
+            text.textContent = message;
+
+            div.appendChild(icon);
+            div.appendChild(text);
+            additionalChecks.appendChild(div);
+        }
+
+        // Форманы жіберуді тексеру
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            const validation = validatePassword();
+            const email = document.getElementById('email').value;
+
+            if (!email) {
+                e.preventDefault();
+                alert('Email енгізіңіз');
+                return false;
+            }
+
+            if (!validation.isValid) {
+                e.preventDefault();
+
+                let errorMessage = '{{ t("password_too_weak") }}\n\n';
+
+                if (!validation.hasMinLength) errorMessage += '• {{ t("min_8_chars") }}\n';
+                if (!validation.hasUppercase) errorMessage += '• {{ t("one_uppercase") }}\n';
+                if (!validation.hasLowercase) errorMessage += '• {{ t("one_lowercase") }}\n';
+                if (!validation.hasNumber) errorMessage += '• {{ t("one_number") }}\n';
+                if (!validation.hasSpecial) errorMessage += '• {{ t("one_special_char") }}\n';
+                if (validation.isCommonPassword) errorMessage += '• {{ t("common_password_warning") }}\n';
+                if (validation.hasSequential) errorMessage += '• {{ t("sequential_chars") }}\n';
+                if (validation.hasRepeated) errorMessage += '• {{ t("repeated_chars") }}\n';
+                if (validation.containsEmail || validation.containsUsername) errorMessage += '• {{ t("contains_username") }}\n';
+
+                alert(errorMessage);
+                return false;
+            }
+
+            return true;
+        });
+
+        // Email өзгерген кезде парольді қайта тексеру
+        document.getElementById('email').addEventListener('input', function() {
+            validatePassword();
+        });
+
+        // Формаға фокус беру
+        document.getElementById('email').focus();
+
+        // Бастапқы тексеру
+        validatePassword();
+    </script>
+</body>
+</html>

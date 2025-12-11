@@ -1,0 +1,39 @@
+body {
+    background-image: url("backround.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    font-family: sans-serif;
+}
+
+.container {
+    text-align: center;
+    background-color: rgba(255, 255, 255, 0.7);
+    padding: 30px;
+    border-radius: 20px;
+}
+
+h1 {
+    margin-bottom: 20px;
+}
+
+a {
+    display: block;
+    margin: 10px auto;
+    padding: 10px 20px;
+    background-color: #00bfff;
+    color: white;
+    text-decoration: none;
+    border-radius: 10px;
+    width: 150px;
+}
+
+a:hover {
+    background-color: #1e90ff;
+}
